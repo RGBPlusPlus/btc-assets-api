@@ -118,16 +118,10 @@ export class BlockbookClient implements Pick<IBitcoinDataProvider, 'getAddressTx
     return z.object({ blockHash: Hash }).parse(data).blockHash;
   }
 
-  public async checkReady(): Promise<void> {
+  public async checkAvailable(): Promise<void> {
     const { data } = await this.request.get<unknown>('/api/');
-    const { blockbook } = z
-      .object({
-        blockbook: z.object({ inSync: z.boolean(), inSyncMempool: z.boolean() }),
-      })
-      .parse(data);
-    if (!blockbook.inSync || !blockbook.inSyncMempool) {
-      throw new Error('Blockbook has not synced the Bitcoin chain and mempool');
-    }
+    // Check that Blockbook returned a valid status, not whether it has caught up.
+    z.object({ blockbook: z.object({ inSync: z.boolean(), inSyncMempool: z.boolean() }) }).parse(data);
   }
 
   public async getAddressTxsUtxo({ address }: { address: string }): Promise<UTXO[]> {
