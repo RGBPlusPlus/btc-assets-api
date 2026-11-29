@@ -152,7 +152,7 @@ BITCOIN_CORE_RPC_USERNAME=<rpc_user>
 BITCOIN_CORE_RPC_PASSWORD=<rpc_password>
 ```
 
-Adjust the ports to match your deployment. Use the Blockbook service base URL without `/api/v2`. Use synced Bitcoin Core 31+ with `txindex=1`, `txospenderindex=1`, and `prune=0`, and a fully indexed Blockbook with mempool indexing. Point Blockbook and the Asset API to the same Core when possible. The API checks that both services are on the configured network at startup. Keep RPC private; set both credentials, or omit both only when a private proxy authenticates upstream. `/healthcheck` probes Core's chain and both indexes and Blockbook's chain and mempool sync.
+Adjust the ports to match your deployment. Use the Blockbook service base URL without `/api/v2`. Use synced Bitcoin Core 31+ with `txindex=1`, `txospenderindex=1`, and `prune=0`, and a fully indexed Blockbook with mempool indexing. Point Blockbook and the Asset API to the same Core when possible. The API checks that both services are on the configured network at startup. Keep RPC private; set both credentials, or omit both only when a private proxy authenticates upstream. `/healthcheck` requires Core's chain and both indexes to be ready and Blockbook to return a valid status, but does not treat Blockbook sync lag as a failure.
 
 Blockbook serves address UTXOs and indexes address history. Core supplies transaction details, fees, canonical block and header data for SPV, exact confirmed and mempool spends, and broadcast. Core needs the additional spender index for exact spending outpoints, not a separate Bitcoin node. This mode does not use legacy Bitcoin providers or additional Electrs broadcast targets. The separate `BITCOIN_SPV_SERVICE_URL`, Redis, and CKB requirements are unchanged.
 

@@ -94,9 +94,9 @@ export default fp(async (fastify) => {
     const blockbook = new BlockbookClient(env.BITCOIN_BLOCKBOOK_API_URL, timeout);
     fastify.addHealthCheck('btcUtxoSource', async () => {
       try {
-        await withTimeout(blockbook.checkReady(), timeout, 'healthcheck:btcUtxoSource');
+        await withTimeout(blockbook.checkAvailable(), timeout, 'healthcheck:btcUtxoSource');
       } catch {
-        throw new Error('Blockbook is unavailable or has not synced the Bitcoin chain and mempool');
+        throw new Error('Blockbook is unavailable or returned an invalid status');
       }
     });
   }

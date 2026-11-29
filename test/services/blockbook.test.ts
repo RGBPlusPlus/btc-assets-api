@@ -136,16 +136,23 @@ describe('Blockbook UTXO routing', () => {
     },
   );
 
-  test('health requires the index and mempool to be ready', async () => {
-    adapter.mockImplementationOnce(async (config) =>
-      reply(config, { blockbook: { inSync: true, inSyncMempool: false } }),
-    );
-    adapter.mockImplementationOnce(async (config) =>
-      reply(config, { blockbook: { inSync: true, inSyncMempool: true } }),
-    );
+  test('health accepts an unsynced Blockbook but rejects an invalid status or a failed request', async () => {
+    for (const [inSync, inSyncMempool] of [
+      [false, true],
+      [true, false],
+      [false, false],
+      [true, true],
+    ]) {
+      adapter.mockImplementationOnce(async (config) => reply(config, { blockbook: { inSync, inSyncMempool } }));
+    }
+    adapter.mockImplementationOnce(async (config) => reply(config, { blockbook: { inSync: false } }));
+    adapter.mockRejectedValueOnce(new Error('connection refused'));
     const blockbook = new BlockbookClient('http://blockbook.test');
-    await expect(blockbook.checkReady()).rejects.toThrow('has not synced');
-    await expect(blockbook.checkReady()).resolves.toBeUndefined();
-    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual(['/api/', '/api/']);
+    for (let i = 0; i < 4; i++) {
+      await expect(blockbook.checkAvailable()).resolves.toBeUndefined();
+    }
+    await expect(blockbook.checkAvailable()).rejects.toThrow('inSyncMempool');
+    await expect(blockbook.checkAvailable()).rejects.toThrow('connection refused');
+    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual(Array(6).fill('/api/'));
   });
 });
