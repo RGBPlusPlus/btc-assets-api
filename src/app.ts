@@ -24,6 +24,7 @@ import ipBlock from './plugins/ip-block';
 import internalRoutes from './routes/internal';
 import healthcheck from './plugins/healthcheck';
 import sentry from './plugins/sentry';
+import orphanedSocketErrors from './plugins/orphaned-socket-errors';
 import cron from './plugins/cron';
 import { ZodAny } from 'zod';
 
@@ -32,6 +33,7 @@ async function routes(fastify: FastifyInstance) {
 
   await fastify.register(cors);
   await fastify.register(sentry);
+  await fastify.register(orphanedSocketErrors);
   fastify.register(sensible);
   fastify.register(compress);
   fastify.register(swagger);
